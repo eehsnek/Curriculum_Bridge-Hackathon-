@@ -1,0 +1,38 @@
+## 4.5 User Onboarding & Personalization (Zero-Auth)
+
+### Onboarding Flow (First Visit Modal / Screen)
+Triggered automatically if no `curriculumBridge_profile` exists in `localStorage`. Must be completable in 2–3 clicks with zero account creation.
+
+1. **Step 1 — Who are you? (`role` + optional `yearLevel`)**
+   - `Student` → Reveals quick year-level pills (`1st–2nd Year`, `3rd–4th Year / Graduating`)
+   - `Faculty / Educator`
+2. **Step 2 — What course / department do you belong to? (`degreeId`)**
+   - Cards for supported programs: `BS Computer Science / IT`, `BS Nursing`, `BS Accountancy`
+   - Optional secondary button: `"Skip & Explore"` (defaults to `Student (3rd–4th Year)` + `BS CS / IT`)
+
+### Personalization Rules
+- **Header Greeting:** Displays a compact personalized banner (e.g., *"Tailored for 4th-Year BS CS/IT"* or *"Faculty View — BS Nursing"*).
+- **Dynamic Default Sort / Focus:**
+  - `early-student` (1st–2nd Year): Emphasizes `Timeless Core` & `Foundational` tags; shows a reminder banner not to skip fundamentals for volatile buzzwords.
+  - `senior-student` (3rd–4th Year): Emphasizes `Standardizing` & `High Volatility` 2026 frontier topics; highlights `Career Strategy` first inside the Compare & Bridge drawer.
+  - `faculty`: Replaces `"Exam Strategy"` copy with `"Syllabus Patch Note"` and reveals a `"Copy 2026 Addendum"` button on each row/drawer for updating lecture materials.
+- **Demo Override (Critical for Hackathon Pitch):** Place a persistent `Profile Pill` in the top navigation bar (e.g., `🎓 4th Yr · BS CS/IT [Change]`) that re-opens the onboarding modal anytime so presenters can switch roles or degrees live on stage.
+
+### Data Schema Addition (TypeScript)
+```typescript
+export type UserRole = "student" | "faculty";
+export type StudentStage = "early" | "senior"; // early: 1st-2nd yr, senior: 3rd-4th yr / graduating
+
+export interface UserProfile {
+  name?: string; // Optional first name, never required
+  role: UserRole;
+  studentStage?: StudentStage; // Only when role === "student"
+  degreeId: "cs-it" | "nursing" | "accountancy" | string;
+  onboardedAt: string; // ISO timestamp
+}
+```
+
+### Agent Guardrails for Onboarding
+- **No Login Walls:** Do not add email/password signup, OAuth, or backend auth for onboarding in the MVP. Use `localStorage` key `curriculumBridge_profile`.
+- **Instant Transition:** Completing Step 2 must immediately animate into the personalized split-screen view with zero page reload.
+- **Editable Anytime:** Always allow resetting or switching `UserProfile` in 1 click from the top navbar.
