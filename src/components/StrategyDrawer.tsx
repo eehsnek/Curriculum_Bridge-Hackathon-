@@ -11,14 +11,24 @@ import {
 } from "lucide-react";
 import { ANCHOR_TAG_TOKENS, FRONTIER_TAG_TOKENS } from "@/config/theme";
 import { VolatilityMeter } from "@/components/VolatilityMeter";
-import type { CurriculumPair } from "@/types/curriculum";
+import { CopyAddendumButton } from "@/components/CopyAddendumButton";
+import { buildFacultyAddendum } from "@/lib/addendum";
+import type { Personalization } from "@/lib/personalization";
+import type { CurriculumPair, DegreeProgram } from "@/types/curriculum";
 
 interface StrategyDrawerProps {
   pair: CurriculumPair | null;
   onClose: () => void;
+  degree: DegreeProgram;
+  personalization: Personalization;
 }
 
-export function StrategyDrawer({ pair, onClose }: StrategyDrawerProps) {
+export function StrategyDrawer({
+  pair,
+  onClose,
+  degree,
+  personalization,
+}: StrategyDrawerProps) {
   useEffect(() => {
     if (!pair) return;
 
@@ -105,20 +115,37 @@ export function StrategyDrawer({ pair, onClose }: StrategyDrawerProps) {
 
           {/* Exam Strategy (Left) vs Career Strategy (Right) */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <section className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+            <section
+              className={`rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 ${
+                personalization.careerFirst ? "sm:order-2" : ""
+              }`}
+            >
               <div className="flex items-center gap-2 text-[#0F172A]">
                 <GraduationCap className="h-4 w-4 text-slate-700" />
-                <h3 className="text-sm font-bold">Exam Strategy (Anchor)</h3>
+                <h3 className="text-sm font-bold">
+                  {personalization.examHeading}
+                </h3>
               </div>
               <p className="mt-1 text-[11px] font-medium text-slate-500">
-                How to pass your university course &amp; board rubrics
+                {personalization.examSubheading}
               </p>
               <p className="mt-2.5 text-sm leading-relaxed text-slate-700">
                 {pair.anchor.examAdvice}
               </p>
+              {personalization.showAddendumCopy && (
+                <div className="mt-3">
+                  <CopyAddendumButton
+                    text={buildFacultyAddendum(pair, degree)}
+                  />
+                </div>
+              )}
             </section>
 
-            <section className="rounded-2xl border border-blue-200 bg-[#EFF6FF]/65 p-4">
+            <section
+              className={`rounded-2xl border border-blue-200 bg-[#EFF6FF]/65 p-4 ${
+                personalization.careerFirst ? "sm:order-1" : ""
+              }`}
+            >
               <div className="flex items-center gap-2 text-[#0F172A]">
                 <Briefcase className="h-4 w-4 text-[#2563EB]" />
                 <h3 className="text-sm font-bold">

@@ -128,3 +128,23 @@ export interface CebuPartnership {
   };
   isUserSubmitted?: boolean;
 }
+
+/* -------------------------------------------------------------------------- */
+/* Zero-Auth Onboarding & Personalization (feature 4.5)                       */
+/* -------------------------------------------------------------------------- */
+
+export type UserRole = "student" | "faculty";
+
+/** Early = 1st-2nd year fundamentals; senior = 3rd-4th year / graduating. */
+export type StudentStage = "early" | "senior";
+
+export interface UserProfile {
+  /** Optional first name, only used for the header greeting. */
+  name?: string;
+  role: UserRole;
+  /** Present only for students; faculty always see the department view. */
+  studentStage?: StudentStage;
+  /** Degree program id, e.g. "cs-it" | "nursing" | "accountancy". */
+  degreeId: string;
+  onboardedAt: string;
+}

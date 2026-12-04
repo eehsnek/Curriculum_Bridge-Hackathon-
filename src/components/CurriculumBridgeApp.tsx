@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import {
   ArrowRight,
   CheckCircle2,
   FilterX,
   GraduationCap,
+  Lightbulb,
   MapPin,
   X,
 } from "lucide-react";
@@ -21,10 +22,54 @@ import { ComparisonRow } from "@/components/ComparisonRow";
 import { StrategyDrawer } from "@/components/StrategyDrawer";
 import { SyllabusUploadModal } from "@/components/SyllabusUploadModal";
 import { CebuPathwaysWorkspace } from "@/components/CebuPathwaysWorkspace";
+import { OnboardingModal } from "@/components/OnboardingModal";
+import { useUserProfile, type ProfileDraft } from "@/hooks/useUserProfile";
+import {
+  getPersonalization,
+  orderPairsForProfile,
+} from "@/lib/personalization";
 
 export function CurriculumBridgeApp() {
   const curriculum = useCurriculumState();
   const personalization = usePersonalizationState();
+  const userProfile = useUserProfile();
+
+  // Zero-auth onboarding persona, derived from the localStorage profile
+  const persona = useMemo(
+    () => getPersonalization(userProfile.profile, curriculum.activeDegree),
+    [userProfile.profile, curriculum.activeDegree]
+  );
+
+  // Dynamic default focus: persona-emphasized tags first, syllabus pairs pinned
+  const visiblePairs = useMemo(
+    () => orderPairsForProfile(curriculum.filteredPairs, persona),
+    [curriculum.filteredPairs, persona]
+  );
+
+  const handleProfileComplete = (draft: ProfileDraft) => {
+    const next = userProfile.saveProfile(draft);
+    curriculum.setActiveDegreeId(next.degreeId);
+    // Keep the campus/degree identity pill in sync with the onboarding choice
+    personalization.setStudentProfile((prev) =>
+      prev
+        ? {
+            ...prev,
+            degreeId: next.degreeId,
+            yearLevel:
+              next.role === "student"
+                ? next.studentStage === "early"
+                  ? 2
+                  : 4
+                : prev.yearLevel,
+          }
+        : prev
+    );
+  };
+
+  const handleSelectDegree = (degreeId: string) => {
+    curriculum.setActiveDegreeId(degreeId);
+    userProfile.updateProfileDegree(degreeId);
+  };
 
   // Sync student's personalized degree with the Curriculum Bridge view on sign-in
   useEffect(() => {
@@ -35,7 +80,7 @@ export function CurriculumBridgeApp() {
   }, [personalization.studentProfile?.degreeId]);
 
   // Avoid flash before localStorage hydrates
-  if (!personalization.hasHydrated) {
+  if (!personalization.hasHydrated || !userProfile.isHydrated) {
     return (
       <div
         className={`${SURFACE_TOKENS.outerBlueCanvas} flex items-center justify-center`}
@@ -72,6 +117,8 @@ export function CurriculumBridgeApp() {
             personalization.setIsAddPartnershipOpen(true)
           }
           onSignOut={personalization.signOut}
+          personalization={persona}
+          onOpenProfile={userProfile.openOnboarding}
         />
 
         {personalization.activeWorkspaceTab === "curriculum" ? (
@@ -110,11 +157,23 @@ export function CurriculumBridgeApp() {
             {/* Persistent Anchor vs Frontier Trade-Off Banners */}
             <TradeOffBanners degree={curriculum.activeDegree} />
 
+            {/* Early-stage reminder: fundamentals before frontier hype */}
+            {persona.persona === "early-student" && (
+              <div className="animate-bridge-in flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50/70 px-4 py-3 text-xs text-amber-900">
+                <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                <p className="leading-relaxed">
+                  <strong className="font-bold">Fundamentals first.</strong>{" "}
+                  Timeless Core &amp; Foundational anchors are pinned to the top
+                  — do not skip them for volatile 2026 buzzwords.
+                </p>
+              </div>
+            )}
+
             {/* Unified Degree Switcher + Dual Tag Filter Bar + Instant Search */}
             <FilterBar
               degrees={curriculum.degrees}
               degree={curriculum.activeDegree}
-              onSelectDegree={curriculum.setActiveDegreeId}
+              onSelectDegree={handleSelectDegree}
               selectedAnchorTag={curriculum.selectedAnchorTag}
               onSelectAnchorTag={curriculum.setSelectedAnchorTag}
               selectedFrontierTag={curriculum.selectedFrontierTag}
@@ -153,16 +212,18 @@ export function CurriculumBridgeApp() {
             )}
 
             {/* Split-Screen Comparison Grid */}
-            {curriculum.filteredPairs.length > 0 ? (
+            {visiblePairs.length > 0 ? (
               <section
                 aria-label="Anchor versus Frontier curriculum rows"
                 className="space-y-4"
               >
-                {curriculum.filteredPairs.map((pair) => (
+                {visiblePairs.map((pair) => (
                   <ComparisonRow
                     key={pair.id}
                     pair={pair}
                     onCompare={curriculum.setSelectedPair}
+                    degree={curriculum.activeDegree}
+                    personalization={persona}
                   />
                 ))}
               </section>
@@ -243,6 +304,8 @@ export function CurriculumBridgeApp() {
       <StrategyDrawer
         pair={curriculum.selectedPair}
         onClose={() => curriculum.setSelectedPair(null)}
+        degree={curriculum.activeDegree}
+        personalization={persona}
       />
 
       {/* P1 Syllabus Upload Modal */}
@@ -255,6 +318,15 @@ export function CurriculumBridgeApp() {
           curriculum.clearFilters();
           curriculum.setLastUploadNotice(notice);
         }}
+      />
+
+      {/* Zero-Auth Onboarding & Personalization (feature 4.5) */}
+      <OnboardingModal
+        isOpen={userProfile.isOnboardingOpen}
+        profile={userProfile.profile}
+        onClose={userProfile.closeOnboarding}
+        onComplete={handleProfileComplete}
+        onReset={userProfile.resetProfile}
       />
     </div>
   );

@@ -5,11 +5,12 @@ import {
   LogOut,
   MapPin,
   Plus,
+  Sparkles,
   Upload,
 } from "lucide-react";
 import { getCampusById } from "@/data/cebuPathways";
-import { getDegreeById } from "@/data/degrees";
 import type { WorkspaceTab } from "@/hooks/usePersonalizationState";
+import type { Personalization } from "@/lib/personalization";
 import type { StudentProfile } from "@/types/curriculum";
 
 interface TopNavProps {
@@ -17,6 +18,8 @@ interface TopNavProps {
   onSelectTab: (tab: WorkspaceTab) => void;
   studentProfile: StudentProfile;
   savedPathwaysCount: number;
+  personalization: Personalization;
+  onOpenProfile: () => void;
   onOpenUploadSyllabus: () => void;
   onOpenAddPartnership: () => void;
   onSignOut: () => void;
@@ -27,12 +30,13 @@ export function TopNav({
   onSelectTab,
   studentProfile,
   savedPathwaysCount,
+  personalization,
+  onOpenProfile,
   onOpenUploadSyllabus,
   onOpenAddPartnership,
   onSignOut,
 }: TopNavProps) {
   const campus = getCampusById(studentProfile.universityId);
-  const degree = getDegreeById(studentProfile.degreeId);
 
   return (
     <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md">
@@ -123,17 +127,24 @@ export function TopNav({
             </button>
           )}
 
-          {/* Personalized Student Identity Pill */}
-          <div className="hidden items-center gap-2 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] py-1 pr-2 pl-3 sm:inline-flex">
+          {/* Personalized Persona / Student Identity Pill */}
+          <div className="hidden items-center gap-2 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] py-1 pr-1.5 pl-3 sm:inline-flex">
             <div className="text-right">
               <p className="text-xs font-bold leading-none text-[#0F172A]">
                 {studentProfile.name}
               </p>
               <p className="mt-0.5 font-mono text-[10px] font-medium text-[#2563EB]">
-                {campus.shortName} · {degree.shortName} · Yr{" "}
-                {studentProfile.yearLevel}
+                {campus.shortName} · {personalization.pillLabel}
               </p>
             </div>
+            <button
+              type="button"
+              onClick={onOpenProfile}
+              title="Change who the workspace is tailored for"
+              className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#1E40AF] transition-colors hover:border-blue-300 hover:bg-[#EFF6FF]"
+            >
+              Change
+            </button>
             <button
               type="button"
               onClick={onSignOut}
@@ -147,6 +158,15 @@ export function TopNav({
 
           <button
             type="button"
+            onClick={onOpenProfile}
+            aria-label="Change personalization"
+            className="inline-flex rounded-full border border-[#E2E8F0] p-2 text-slate-600 hover:bg-slate-50 sm:hidden"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-[#2563EB]" />
+          </button>
+
+          <button
+            type="button"
             onClick={onSignOut}
             aria-label="Sign out"
             className="inline-flex rounded-full border border-[#E2E8F0] p-2 text-slate-600 hover:bg-slate-50 sm:hidden"
@@ -155,6 +175,30 @@ export function TopNav({
           </button>
         </div>
       </div>
+
+      {/* Zero-Auth Persona Greeting Strip */}
+      {personalization.greetingTitle && (
+        <div className="animate-bridge-in border-t border-[#E2E8F0] bg-gradient-to-r from-[#EFF6FF] via-white to-[#F8FAFC] px-4 py-2.5 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+              <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#2563EB]" />
+              <span className="font-bold text-[#0F172A]">
+                {personalization.greetingTitle}
+              </span>
+              <span className="text-slate-600">
+                — {personalization.greetingDetail}
+              </span>
+            </p>
+            <button
+              type="button"
+              onClick={onOpenProfile}
+              className="shrink-0 font-mono text-[10px] font-semibold tracking-wider text-[#1E40AF] uppercase hover:underline"
+            >
+              Switch view
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Mobile Tab Switcher */}
       <div className="flex border-t border-slate-100 px-4 py-2 md:hidden">
