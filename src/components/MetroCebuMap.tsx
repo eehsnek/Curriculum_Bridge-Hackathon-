@@ -51,7 +51,7 @@ export function MetroCebuMap({
     : null;
 
   return (
-    <div className="relative flex h-[560px] w-full flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] bg-[#D9E6F2] lg:sticky lg:top-[84px] lg:h-[calc(100vh-140px)] lg:min-h-[600px]">
+    <div className="relative flex h-[500px] w-full flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] bg-[#D9E6F2] lg:sticky lg:top-[88px] lg:h-[calc(100vh-112px)] lg:min-h-[420px] lg:max-h-[720px]">
       {/* Top Floating Map Legend & Zoom Controls */}
       <div className="pointer-events-none absolute top-3 right-3 left-3 z-20 flex items-center justify-between gap-2">
         <div className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-[#0F172A] shadow-sm backdrop-blur-xs">

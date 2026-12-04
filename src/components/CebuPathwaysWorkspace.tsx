@@ -153,7 +153,11 @@ export function CebuPathwaysWorkspace({
   }
 
   return (
-    <div className="fe-panel-enter relative px-4 py-6 sm:px-6 lg:px-8">
+    <div
+      className={`fe-panel-enter relative px-4 py-6 sm:px-6 lg:px-8 ${
+        comparedPartnerships.length > 0 ? "pb-24" : ""
+      }`}
+    >
       {/* Two-Pane Rento Split-Screen Layout */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* LEFT PANE: Headline, Underlined Sub-Tabs, Rento Filter Bar, Skill Pills, Partnership Grid */}
