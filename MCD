@@ -1,0 +1,143 @@
+# Master Context Document (MCD): CurriculumBridge — Anchor vs. Frontier
+
+## 1. Project Overview
+**Product Name:** CurriculumBridge (Subtitle: *Anchor vs. Frontier*)  
+**Context:** Hackathon MVP targeting educational institutions, university students, and faculty.  
+**Core Problem:** University curricula move on 5–10 year accreditation cycles, leaving students underprepared for rapid industry shifts (e.g., 2018 CS/IT syllabi vs. 2026 AI-native orchestration; legacy Nursing textbooks vs. 2025/2026 clinical guidelines).  
+**Solution:** A discipline-agnostic, split-screen web platform that maps a student's **Standard Curriculum (Anchor)** directly against **2026 Industry Standards (Frontier)**. Instead of hosting static text that will eventually go stale, every topic acts as a curated portal linking out to **whitelisted, authoritative external web sources** with explicit risk and volatility framing.
+
+---
+
+## 2. Core Product Philosophy (Non-Negotiable for AI Agents)
+1. **Honest Trade-Off Framing (Safe vs. Volatile):**
+   - **Never** frame the app as "school is useless, learn buzzwords instead."
+   - **Left Column (Standard Curriculum — Safe, Slow):** Graded for the degree, high stability, builds durable mental models. *Drawback:* Lags behind the market and retains obsolete topics.
+   - **Right Column (2026 Industry Frontier — Volatile, Fast):** High job-market leverage and current industry relevance. *Drawback:* Tools, frameworks, and buzzwords mutate or die rapidly; never replaces fundamentals.
+2. **Distinguish "Timeless" from "Obsolete":**
+   - Do not treat all school subjects equally. Separate permanent fundamentals (`Timeless Core`, e.g., Data Structures & Algorithms) from dead syllabus artifacts (`Obsolete`, e.g., Windows 8).
+3. **Why Not Just Google It?**
+   - Students don't know *what* changed in their textbook, so they don't know what to search.
+   - The open web is noisy and dangerous for regulated fields (Nursing, Accountancy, Engineering). All external links must come from **verified, authoritative primary sources** (e.g., NIST, OWASP, AHA, WHO, DOH, BIR, official framework docs).
+4. **Exam Mode vs. Real-World Mode:**
+   - Students still need to pass their professor's exams. Every comparison must respect what is required for class while bridging them to what is expected on the job.
+
+---
+
+## 3. Target Users & Multi-Discipline Scope
+The architecture must remain **degree-agnostic**. Switching degrees swaps the dataset and source whitelist while preserving the exact same UI mechanics.
+
+| Degree Program | Example Anchor (Curriculum) | Example Frontier (2026 Standard) | Whitelisted Source Domains |
+|---|---|---|---|
+| **BS Computer Science / IT** | DSA, History of Computers, Basic Cybersecurity, Intro to Windows 8 | Prompt & Context Engineering, Quantum Computing, Lattice-Based PQC, AI-Native Orchestration | `nist.gov`, `owasp.org`, `modelcontextprotocol.io`, `docs.anthropic.com`, `learning.quantum.ibm.com`, `ocw.mit.edu` |
+| **BS Nursing** | 2019 Emergency Care / CPR Slides, Paper Charting | 2025–2026 AHA Resuscitation Guidelines, AI-Assisted EHR & Telehealth Triage | `cpr.heart.org`, `who.int`, `doh.gov.ph`, `ncsbn.org` |
+| **BS Accountancy** | Legacy Manual Ledger / Static Tax Manuals | Cloud ERP Automation, 2026 Tax & IFRS/PFRS Digital Reporting | `bir.gov.ph`, `sec.gov.ph`, `ifrs.org` |
+
+---
+
+## 4. Core UI / UX Specification
+1. **Top Navigation & Degree Switcher:**
+   - Dropdown or segmented control to switch between degree programs (`BS CS / IT`, `BS Nursing`, `BS Accountancy`).
+   - Filter bar by Shelf-Life / Volatility tag.
+2. **Persistent Trade-Off Banners:**
+   - Two side-by-side banners above the comparison grid clearly stating the pros and drawbacks of **Standard Curriculum (Safe / Slow)** vs. **2026 Industry Frontier (Volatile / Fast)**.
+3. **Split-Screen Comparison Rows:**
+   - **Left Card (Anchor):** Subject title, Shelf-Life Tag (`Timeless Core`, `Foundational`, `Static Context`, `Obsolete`), short context note, and a verified external reference link.
+   - **Right Card (Frontier):** 2026 counterpart title, Volatility Tag (`Standardizing`, `Emerging Frontier`, `High Volatility`), **Volatility Meter** (visual bar + `Last Major Shift` timeframe), short market note, and a verified external link stamped with a `Verified: Dec 2026` badge.
+   - **Action Button:** `Compare & Bridge` button on each row.
+4. **"Compare & Bridge" Strategy Drawer (Slide-Over Modal):**
+   - **Exam Strategy (Left):** How much effort to spend to pass the university course.
+   - **Career Strategy (Right):** How to approach the volatile 2026 skill without getting burned by hype.
+   - **The Bridge:** 2–3 concrete steps connecting the theoretical subject to the modern standard, plus clickable primary source links.
+
+---
+
+## 5. Data Schema (TypeScript)
+All mock data, database records, and AI-generated syllabus mappings must strictly adhere to these interfaces:
+
+```typescript
+export type AnchorTag =
+  | "Timeless Core"
+  | "Foundational"
+  | "Static Context"
+  | "Obsolete";
+
+export type FrontierTag =
+  | "Standardizing"
+  | "Emerging Frontier"
+  | "High Volatility";
+
+export interface ExternalSource {
+  label: string;
+  url: string;
+  domain: string;
+  verifiedDate: string; // e.g., "Dec 2026"
+}
+
+export interface CurriculumPair {
+  id: string;
+  degreeId: "cs-it" | "nursing" | "accountancy" | string;
+  anchor: {
+    subject: string;
+    tag: AnchorTag;
+    summary: string;
+    examAdvice: string;
+    source: ExternalSource;
+  };
+  frontier: {
+    topic: string;
+    tag: FrontierTag;
+    volatilityScore: number; // 1 (low/stabilizing) to 5 (extreme churn)
+    lastMajorShift: string; // e.g., "3 months ago"
+    summary: string;
+    careerAdvice: string;
+    source: ExternalSource;
+  };
+  bridgeSteps: string[]; // Concrete steps linking anchor theory -> frontier application
+}
+
+export interface DegreeProgram {
+  id: string;
+  name: string;
+  curriculumYear: string; // e.g., "2018 Curriculum"
+  allowedDomains: string[]; // Strict whitelist for external links / AI grounding
+  pairs: CurriculumPair[];
+}
+```
+
+---
+
+## 6. Hackathon MVP Scope & Priorities
+Optimize for a **24–48 hour build** with a strong 2-minute live stage demo. Do not over-engineer authentication, user accounts, or heavy backend boilerplate unless P0 and P1 are complete.
+
+### P0 — Must Have (Demo Backbone)
+- Responsive split-screen UI with **Anchor vs. Frontier** trade-off banners.
+- Pre-loaded, high-accuracy datasets for at least 2–3 degrees (`BS CS / IT`, `BS Nursing`, `BS Accountancy`).
+- Interactive tag filtering, visual volatility meters, and clickable verified external links.
+- Slide-over **Compare & Bridge** strategy drawer.
+
+### P1 — High-Impact Differentiator (If Time Permits)
+- **"Upload Syllabus PDF" Flow:** User uploads a syllabus or pastes course topics → Backend sends text to **Gemini API** with structured JSON output (`CurriculumPair[]`) and grounded web search constrained to the degree's `allowedDomains` whitelist → Renders newly mapped rows dynamically.
+
+### P2 — Nice to Have (Post-MVP / Pitch Vision)
+- **Faculty "1-Click 2026 Addendum" Export:** Exports a clean 1-page PDF/Markdown sheet summarizing outdated syllabus sections and their updated 2026 sources for professors.
+- **Custom Topic Request:** Students can type any class topic and generate a single Anchor-vs-Frontier card on the fly.
+
+---
+
+## 7. Recommended Tech Stack
+- **Frontend:** React / Next.js (or Vite + React) + Tailwind CSS + Lucide Icons.
+- **State / Storage:** Static typed JSON for P0; Supabase or lightweight local storage for P1 saved syllabi.
+- **AI / Grounding (P1):** Google Gemini API (`gemini-2.5-flash` or `gemini-3.5-flash-lite` with Search Grounding / Structured JSON Output).
+- **Deployment:** Vercel or Render (fast zero-config preview URLs for judges).
+
+---
+
+## 8. Strict Guardrails for AI Coding Agents
+- **No Hallucinated URLs:** Never invent fake documentation links or broken paths. Only use real, verifiable root or documentation URLs from official organizations (`nist.gov`, `owasp.org`, `who.int`, `cpr.heart.org`, `doh.gov.ph`, `bir.gov.ph`, etc.).
+- **Preserve Visual Hierarchy:** Use clear semantic color coding across all components:
+  - `Timeless Core` / `Foundational` → Emerald / Blue (Safe & Valuable)
+  - `Obsolete` / `Static Context` → Slate / Muted Rose (Minimal Career ROI)
+  - `Standardizing` → Indigo / Cyan (Stabilizing Frontier)
+  - `Emerging Frontier` / `High Volatility` → Amber / Orange (High Risk, High Churn)
+- **Keep Copy Scannable:** Cards must remain concise (1–2 sentences max). Push deeper advice into the **Compare & Bridge** drawer so the main split-screen stays clean.
+- **Demo Resilience:** If implementing the P1 live AI syllabus upload, always include a fallback button (`Load Sample 2018 Syllabus`) so the live hackathon pitch never fails due to slow Wi-Fi or API rate limits.
