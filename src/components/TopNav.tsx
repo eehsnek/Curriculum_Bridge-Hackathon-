@@ -1,21 +1,35 @@
 "use client";
 
-import { ArrowLeftRight, ShieldCheck, Upload } from "lucide-react";
+import {
+  ArrowLeftRight,
+  BookOpen,
+  GraduationCap,
+  ShieldCheck,
+  Sparkles,
+  Upload,
+} from "lucide-react";
 import type { DegreeProgram } from "@/types/curriculum";
+import type { Personalization } from "@/lib/personalization";
 
 interface TopNavProps {
   degrees: DegreeProgram[];
   activeDegree: DegreeProgram;
+  personalization: Personalization;
   onSelectDegree: (degreeId: string) => void;
   onOpenUpload: () => void;
+  onOpenProfile: () => void;
 }
 
 export function TopNav({
   degrees,
   activeDegree,
+  personalization,
   onSelectDegree,
   onOpenUpload,
+  onOpenProfile,
 }: TopNavProps) {
+  const isFaculty = personalization.persona === "faculty";
+
   return (
     <header className="sticky top-0 z-30 border-b border-stone-200/90 bg-white/95 backdrop-blur-sm">
       <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3.5 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
@@ -51,8 +65,30 @@ export function TopNav({
           </button>
         </div>
 
-        {/* Degree Switcher + Desktop Actions */}
+        {/* Profile Pill + Degree Switcher + Desktop Actions */}
         <div className="flex flex-wrap items-center justify-between gap-3 lg:justify-end">
+          {/* Persisted demo-override pill: switches roles/degrees live */}
+          <button
+            type="button"
+            onClick={onOpenProfile}
+            title="Change your role and course"
+            className="group inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50/80 py-1 pr-1.5 pl-2 text-xs font-semibold text-indigo-900 transition-colors hover:border-indigo-300 hover:bg-indigo-100"
+          >
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-indigo-700 shadow-xs">
+              {isFaculty ? (
+                <BookOpen className="h-3 w-3" />
+              ) : (
+                <GraduationCap className="h-3 w-3" />
+              )}
+            </span>
+            <span className="max-w-[8.5rem] truncate sm:max-w-none">
+              {personalization.pillLabel}
+            </span>
+            <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-indigo-700 group-hover:bg-white/80">
+              Change
+            </span>
+          </button>
+
           <nav
             aria-label="Degree program switcher"
             className="inline-flex w-full items-center rounded-xl border border-stone-200 bg-stone-100/90 p-1 sm:w-auto"
@@ -97,6 +133,24 @@ export function TopNav({
           </div>
         </div>
       </div>
+
+      {/* Compact personalized header greeting */}
+      {personalization.persona && (
+        <div
+          key={personalization.greetingTitle}
+          className="animate-bridge-in border-t border-indigo-100/80 bg-gradient-to-r from-indigo-50/90 via-white to-amber-50/70"
+        >
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-2 gap-y-1 px-4 py-1.5 sm:px-6 lg:px-8">
+            <Sparkles className="h-3.5 w-3.5 shrink-0 text-indigo-500" />
+            <p className="text-xs font-semibold text-stone-900">
+              {personalization.greetingTitle}
+            </p>
+            <p className="hidden text-xs text-stone-500 md:block">
+              — {personalization.greetingDetail}
+            </p>
+          </div>
+        </div>
+      )}
     </header>
   );
 }

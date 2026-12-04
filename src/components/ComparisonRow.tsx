@@ -12,15 +12,25 @@ import {
   FRONTIER_TAG_TOKENS,
   SURFACE_TOKENS,
 } from "@/config/theme";
+import { CopyAddendumButton } from "@/components/CopyAddendumButton";
 import { VolatilityMeter } from "@/components/VolatilityMeter";
-import type { CurriculumPair } from "@/types/curriculum";
+import { buildFacultyAddendum } from "@/lib/addendum";
+import type { Personalization } from "@/lib/personalization";
+import type { CurriculumPair, DegreeProgram } from "@/types/curriculum";
 
 interface ComparisonRowProps {
   pair: CurriculumPair;
+  degree: DegreeProgram;
+  personalization: Personalization;
   onCompare: (pair: CurriculumPair) => void;
 }
 
-export function ComparisonRow({ pair, onCompare }: ComparisonRowProps) {
+export function ComparisonRow({
+  pair,
+  degree,
+  personalization,
+  onCompare,
+}: ComparisonRowProps) {
   const anchorToken = ANCHOR_TAG_TOKENS[pair.anchor.tag];
   const frontierToken = FRONTIER_TAG_TOKENS[pair.frontier.tag];
 
@@ -145,18 +155,23 @@ export function ComparisonRow({ pair, onCompare }: ComparisonRowProps) {
       {/* Row Action Footer */}
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 pt-3">
         <p className="text-xs text-stone-500">
-          {pair.bridgeSteps.length} actionable bridge steps · Exam vs. Career
-          strategy inside
+          {pair.bridgeSteps.length} actionable bridge steps ·{" "}
+          {personalization.rowHint}
         </p>
 
-        <button
-          type="button"
-          onClick={() => onCompare(pair)}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-stone-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-stone-800"
-        >
-          <span>Compare &amp; Bridge</span>
-          <ArrowRight className="h-3.5 w-3.5" />
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {personalization.showAddendumCopy && (
+            <CopyAddendumButton text={buildFacultyAddendum(pair, degree)} />
+          )}
+          <button
+            type="button"
+            onClick={() => onCompare(pair)}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-stone-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-stone-800"
+          >
+            <span>Compare &amp; Bridge</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
       </div>
     </article>
   );

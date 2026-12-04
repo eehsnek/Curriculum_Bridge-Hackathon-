@@ -1,25 +1,66 @@
 "use client";
 
+import { useEffect, useMemo, useRef } from "react";
 import { CheckCircle2, FilterX, X } from "lucide-react";
 import { SURFACE_TOKENS } from "@/config/theme";
 import { useCurriculumState } from "@/hooks/useCurriculumState";
+import { useUserProfile } from "@/hooks/useUserProfile";
+import {
+  getPersonalization,
+  orderPairsForProfile,
+} from "@/lib/personalization";
 import { TopNav } from "@/components/TopNav";
 import { TradeOffBanners } from "@/components/TradeOffBanners";
 import { FilterBar } from "@/components/FilterBar";
 import { ComparisonRow } from "@/components/ComparisonRow";
 import { StrategyDrawer } from "@/components/StrategyDrawer";
 import { SyllabusUploadModal } from "@/components/SyllabusUploadModal";
+import { OnboardingModal } from "@/components/OnboardingModal";
 
 export function CurriculumBridgeApp() {
   const state = useCurriculumState();
+  const {
+    profile,
+    isHydrated,
+    isOnboardingOpen,
+    openOnboarding,
+    closeOnboarding,
+    saveProfile,
+    updateProfileDegree,
+    resetProfile,
+  } = useUserProfile();
+
+  const personalization = useMemo(
+    () => getPersonalization(profile, state.activeDegree),
+    [profile, state.activeDegree]
+  );
+
+  // Dynamic default sort driven by the profile's emphasized tags
+  const orderedPairs = useMemo(
+    () => orderPairsForProfile(state.filteredPairs, personalization),
+    [state.filteredPairs, personalization]
+  );
+
+  // Restore the saved degree once the zero-auth profile hydrates
+  const hasAppliedStoredDegree = useRef(false);
+  useEffect(() => {
+    if (!isHydrated || hasAppliedStoredDegree.current) return;
+    hasAppliedStoredDegree.current = true;
+    if (profile) state.setActiveDegreeId(profile.degreeId);
+  }, [isHydrated, profile, state.setActiveDegreeId]);
 
   return (
     <div className={`min-h-screen ${SURFACE_TOKENS.pageBg}`}>
       <TopNav
         degrees={state.degrees}
         activeDegree={state.activeDegree}
-        onSelectDegree={state.setActiveDegreeId}
+        personalization={personalization}
+        onSelectDegree={(degreeId) => {
+          state.setActiveDegreeId(degreeId);
+          updateProfileDegree(degreeId);
+        }}
         onOpenUpload={() => state.setIsUploadModalOpen(true)}
+        onOpenProfile={openOnboarding}
       />
 
       <main className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6 lg:px-8">
@@ -35,9 +76,30 @@ export function CurriculumBridgeApp() {
           </div>
           <p className="text-xs font-medium text-stone-500">
             Click <strong className="text-stone-800">Compare &amp; Bridge</strong>{" "}
-            on any row for Exam vs. Career strategy.
+            on any row for{" "}
+            {personalization.persona === "faculty"
+              ? "syllabus patch notes"
+              : "Exam vs. Career strategy"}
+            .
           </p>
         </div>
+
+        {/* Persona reminder: don't skip fundamentals for volatile buzzwords */}
+        {personalization.persona === "early-student" && (
+          <div
+            role="status"
+            className="animate-bridge-in flex items-start gap-2 rounded-xl border border-emerald-200/90 bg-emerald-50/70 px-4 py-3 text-xs text-emerald-950"
+          >
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+            <p className="leading-relaxed">
+              <strong className="font-semibold">
+                1st–2nd Year fundamentals first.
+              </strong>{" "}
+              Timeless Core &amp; Foundational anchors are sorted to the top —
+              don&apos;t skip them for volatile 2026 buzzwords.
+            </p>
+          </div>
+        )}
 
         {/* Persistent Anchor vs Frontier Trade-Off Banners */}
         <TradeOffBanners degree={state.activeDegree} />
@@ -53,7 +115,7 @@ export function CurriculumBridgeApp() {
           onSearchChange={state.setSearchQuery}
           hasActiveFilters={state.hasActiveFilters}
           onClearFilters={state.clearFilters}
-          filteredCount={state.filteredPairs.length}
+          filteredCount={orderedPairs.length}
           totalCount={state.allPairsForDegree.length}
           customPairsCount={state.customPairsCount}
           onResetCustomPairs={state.resetCustomPairsForActiveDegree}
@@ -81,15 +143,17 @@ export function CurriculumBridgeApp() {
         )}
 
         {/* Split-Screen Comparison Grid */}
-        {state.filteredPairs.length > 0 ? (
+        {orderedPairs.length > 0 ? (
           <section
             aria-label="Anchor versus Frontier curriculum rows"
             className="space-y-4"
           >
-            {state.filteredPairs.map((pair) => (
+            {orderedPairs.map((pair) => (
               <ComparisonRow
                 key={pair.id}
                 pair={pair}
+                degree={state.activeDegree}
+                personalization={personalization}
                 onCompare={state.setSelectedPair}
               />
             ))}
@@ -131,6 +195,8 @@ export function CurriculumBridgeApp() {
       {/* Compare & Bridge Strategy Slide-Over Drawer */}
       <StrategyDrawer
         pair={state.selectedPair}
+        degree={state.activeDegree}
+        personalization={personalization}
         onClose={() => state.setSelectedPair(null)}
       />
 
@@ -144,6 +210,18 @@ export function CurriculumBridgeApp() {
           state.clearFilters();
           state.setLastUploadNotice(notice);
         }}
+      />
+
+      {/* Zero-Auth Onboarding / Personalization Modal */}
+      <OnboardingModal
+        isOpen={isOnboardingOpen}
+        profile={profile}
+        onClose={closeOnboarding}
+        onComplete={(draft) => {
+          saveProfile(draft);
+          state.setActiveDegreeId(draft.degreeId);
+        }}
+        onReset={resetProfile}
       />
     </div>
   );

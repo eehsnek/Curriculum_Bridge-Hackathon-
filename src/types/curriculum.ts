@@ -61,3 +61,20 @@ export interface SyllabusAnalysisResponse {
   whitelistRemappedCount: number;
   notice?: string;
 }
+
+/* ------------------------------------------------------------------ *
+ * Zero-Auth Onboarding & Personalization (stored in localStorage)
+ * ------------------------------------------------------------------ */
+
+export type UserRole = "student" | "faculty";
+
+/** early: 1st-2nd year, senior: 3rd-4th year / graduating */
+export type StudentStage = "early" | "senior";
+
+export interface UserProfile {
+  name?: string; // Optional first name, never required
+  role: UserRole;
+  studentStage?: StudentStage; // Only when role === "student"
+  degreeId: "cs-it" | "nursing" | "accountancy" | string;
+  onboardedAt: string; // ISO timestamp
+}

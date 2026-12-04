@@ -10,15 +10,25 @@ import {
   X,
 } from "lucide-react";
 import { ANCHOR_TAG_TOKENS, FRONTIER_TAG_TOKENS } from "@/config/theme";
+import { CopyAddendumButton } from "@/components/CopyAddendumButton";
 import { VolatilityMeter } from "@/components/VolatilityMeter";
-import type { CurriculumPair } from "@/types/curriculum";
+import { buildFacultyAddendum } from "@/lib/addendum";
+import type { Personalization } from "@/lib/personalization";
+import type { CurriculumPair, DegreeProgram } from "@/types/curriculum";
 
 interface StrategyDrawerProps {
   pair: CurriculumPair | null;
+  degree: DegreeProgram;
+  personalization: Personalization;
   onClose: () => void;
 }
 
-export function StrategyDrawer({ pair, onClose }: StrategyDrawerProps) {
+export function StrategyDrawer({
+  pair,
+  degree,
+  personalization,
+  onClose,
+}: StrategyDrawerProps) {
   useEffect(() => {
     if (!pair) return;
 
@@ -39,6 +49,50 @@ export function StrategyDrawer({ pair, onClose }: StrategyDrawerProps) {
 
   const anchorToken = ANCHOR_TAG_TOKENS[pair.anchor.tag];
   const frontierToken = FRONTIER_TAG_TOKENS[pair.frontier.tag];
+
+  const examSection = (
+    <section
+      key="exam"
+      className="rounded-xl border border-slate-200 bg-slate-50/80 p-4"
+    >
+      <div className="flex items-center gap-2 text-slate-900">
+        <GraduationCap className="h-4 w-4 text-slate-700" />
+        <h3 className="text-sm font-bold">{personalization.examHeading}</h3>
+      </div>
+      <p className="mt-1 text-[11px] font-medium text-slate-500">
+        {personalization.examSubheading}
+      </p>
+      <p className="mt-2.5 text-sm leading-relaxed text-slate-700">
+        {pair.anchor.examAdvice}
+      </p>
+      {personalization.showAddendumCopy && (
+        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-200/80 pt-3">
+          <CopyAddendumButton text={buildFacultyAddendum(pair, degree)} />
+          <span className="text-[11px] text-slate-500">
+            Paste into your lecture slides or LMS announcement.
+          </span>
+        </div>
+      )}
+    </section>
+  );
+
+  const careerSection = (
+    <section
+      key="career"
+      className="rounded-xl border border-amber-200/80 bg-amber-50/50 p-4"
+    >
+      <div className="flex items-center gap-2 text-stone-900">
+        <Briefcase className="h-4 w-4 text-amber-700" />
+        <h3 className="text-sm font-bold">Career Strategy (2026 Frontier)</h3>
+      </div>
+      <p className="mt-1 text-[11px] font-medium text-amber-800/80">
+        How to adopt 2026 skills without getting burned by hype
+      </p>
+      <p className="mt-2.5 text-sm leading-relaxed text-stone-700">
+        {pair.frontier.careerAdvice}
+      </p>
+    </section>
+  );
 
   return (
     <div
@@ -102,35 +156,19 @@ export function StrategyDrawer({ pair, onClose }: StrategyDrawerProps) {
             lastMajorShift={pair.frontier.lastMajorShift}
           />
 
-          {/* Exam Strategy (Left) vs Career Strategy (Right) */}
+          {/* Exam / Patch Note (Left) vs Career Strategy (Right) */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <section className="rounded-xl border border-slate-200 bg-slate-50/80 p-4">
-              <div className="flex items-center gap-2 text-slate-900">
-                <GraduationCap className="h-4 w-4 text-slate-700" />
-                <h3 className="text-sm font-bold">Exam Strategy (Anchor)</h3>
-              </div>
-              <p className="mt-1 text-[11px] font-medium text-slate-500">
-                How to pass your university course &amp; board rubrics
-              </p>
-              <p className="mt-2.5 text-sm leading-relaxed text-slate-700">
-                {pair.anchor.examAdvice}
-              </p>
-            </section>
-
-            <section className="rounded-xl border border-amber-200/80 bg-amber-50/50 p-4">
-              <div className="flex items-center gap-2 text-stone-900">
-                <Briefcase className="h-4 w-4 text-amber-700" />
-                <h3 className="text-sm font-bold">
-                  Career Strategy (2026 Frontier)
-                </h3>
-              </div>
-              <p className="mt-1 text-[11px] font-medium text-amber-800/80">
-                How to adopt 2026 skills without getting burned by hype
-              </p>
-              <p className="mt-2.5 text-sm leading-relaxed text-stone-700">
-                {pair.frontier.careerAdvice}
-              </p>
-            </section>
+            {personalization.careerFirst ? (
+              <>
+                {careerSection}
+                {examSection}
+              </>
+            ) : (
+              <>
+                {examSection}
+                {careerSection}
+              </>
+            )}
           </div>
 
           {/* The Bridge: Concrete Steps */}
@@ -209,17 +247,23 @@ export function StrategyDrawer({ pair, onClose }: StrategyDrawerProps) {
         </div>
 
         {/* Drawer Footer */}
-        <div className="flex items-center justify-between border-t border-stone-200 bg-stone-50 px-5 py-3.5 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-stone-200 bg-stone-50 px-5 py-3.5 sm:px-6">
           <p className="text-xs text-stone-500">
-            Press <kbd className="rounded border border-stone-300 bg-white px-1.5 py-0.5 font-mono text-[10px]">Esc</kbd> to close
+            Press{" "}
+            <kbd className="rounded border border-stone-300 bg-white px-1.5 py-0.5 font-mono text-[10px]">
+              Esc
+            </kbd>{" "}
+            to close
           </p>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg bg-stone-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-stone-800"
-          >
-            Done
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-lg bg-stone-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-stone-800"
+            >
+              Done
+            </button>
+          </div>
         </div>
       </div>
     </div>
