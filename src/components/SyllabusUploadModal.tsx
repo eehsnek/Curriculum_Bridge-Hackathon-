@@ -119,14 +119,14 @@ export function SyllabusUploadModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/50 p-4 backdrop-blur-[2px]"
+      className="fe-backdrop-enter fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/50 p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="upload-modal-title"
       onClick={() => !isSubmitting && onClose()}
     >
       <div
-        className="w-full max-w-xl rounded-3xl border border-[#E2E8F0] bg-white shadow-2xl"
+        className="fe-modal-enter w-full max-w-xl rounded-3xl border border-[#E2E8F0] bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

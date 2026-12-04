@@ -42,14 +42,14 @@ export function TopNav({
           <button
             type="button"
             onClick={() => onSelectTab("curriculum")}
-            className="flex items-center gap-2.5 text-left focus-visible:outline-none"
+            className="group flex items-center gap-2.5 text-left focus-visible:outline-none"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#2563EB] text-white shadow-sm shadow-blue-600/20">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#2563EB] text-white shadow-sm shadow-blue-600/20 transition-transform duration-200 group-hover:scale-105 group-active:scale-95">
               <ArrowLeftRight className="h-4.5 w-4.5" />
             </span>
             <span>
               <span className="block text-base font-extrabold tracking-tight text-[#0F172A]">
-                Curriculum Bridge
+                FrontEd
               </span>
               <span className="block font-mono text-[10px] font-medium tracking-wider text-slate-400 uppercase">
                 Anchor vs. Frontier · Cebu
@@ -107,7 +107,7 @@ export function TopNav({
             <button
               type="button"
               onClick={onOpenUploadSyllabus}
-              className="inline-flex items-center gap-2 rounded-full bg-[#0F172A] px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#1E40AF]"
+              className="inline-flex items-center gap-2 rounded-full bg-[#0F172A] px-4 py-2 text-xs font-semibold text-white shadow-xs transition-all duration-200 hover:-translate-y-px hover:bg-[#1E40AF] active:scale-[0.98]"
             >
               <Upload className="h-3.5 w-3.5" />
               <span>Upload Syllabus</span>
@@ -116,7 +116,7 @@ export function TopNav({
             <button
               type="button"
               onClick={onOpenAddPartnership}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#1E40AF]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white shadow-xs transition-all duration-200 hover:-translate-y-px hover:bg-[#1E40AF] active:scale-[0.98]"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Add Partnership</span>

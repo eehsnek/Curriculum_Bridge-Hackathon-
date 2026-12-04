@@ -138,10 +138,10 @@ export function AuthLanding({ onSignIn }: AuthLandingProps) {
       </div>
 
       {/* Elevated White Split-Screen Container (Sewo-inspired rounded-3xl shell) */}
-      <main className="relative z-10 grid w-full max-w-[1160px] grid-cols-1 overflow-hidden rounded-[32px] border border-white/30 bg-white shadow-[0_32px_90px_-18px_rgba(15,23,42,0.42)] lg:min-h-[680px] lg:grid-cols-12">
+      <main className="fe-modal-enter relative z-10 grid w-full max-w-[1160px] grid-cols-1 overflow-hidden rounded-[32px] border border-white/30 bg-white shadow-[0_32px_90px_-18px_rgba(15,23,42,0.42)] lg:min-h-[680px] lg:grid-cols-12">
         {/* LEFT PANE: Brand + Interactive Showcase + Overlapping Floating Preview Widget */}
         <section
-          aria-label="Curriculum Bridge platform highlights"
+          aria-label="FrontEd platform highlights"
           className="relative flex flex-col justify-between border-b border-[#E2E8F0] bg-gradient-to-b from-[#F8FAFF] via-white to-[#F4F7FF] p-7 sm:p-10 lg:col-span-6 lg:border-r lg:border-b-0 lg:p-11"
         >
           {/* Top Brand Mark */}
@@ -152,7 +152,7 @@ export function AuthLanding({ onSignIn }: AuthLandingProps) {
               </div>
               <div>
                 <p className="text-sm font-extrabold tracking-tight text-[#1E3A8A]">
-                  CURRICULUM BRIDGE
+                  FRONTED
                 </p>
                 <p className="font-mono text-[10px] font-medium tracking-wider text-slate-500 uppercase">
                   Anchor vs. Frontier · SugboPath
@@ -235,7 +235,11 @@ export function AuthLanding({ onSignIn }: AuthLandingProps) {
               </div>
 
               {/* Overlapping Floating White Preview Widget (Sewo Signature Detail) */}
-              <div className="absolute top-1/2 right-0 z-20 w-[235px] -translate-y-1/2 rounded-2xl border border-[#E2E8F0] bg-white p-3.5 shadow-[0_18px_45px_-12px_rgba(15,23,42,0.22)] transition-all duration-300 sm:w-[255px] sm:p-4">
+              <div className="fe-float-gentle absolute top-1/2 right-0 z-20 w-[235px] -translate-y-1/2 sm:w-[255px]">
+                <div
+                  key={slide.id}
+                  className="fe-panel-enter rounded-2xl border border-[#E2E8F0] bg-white p-3.5 shadow-[0_18px_45px_-12px_rgba(15,23,42,0.22)] sm:p-4"
+                >
                 <div className="space-y-2">
                   {slide.widgetRows.map((row) => (
                     <div
@@ -273,11 +277,12 @@ export function AuthLanding({ onSignIn }: AuthLandingProps) {
                       slide.id === "pathways" ? "pathways" : "curriculum"
                     )
                   }
-                  className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#335EEA] px-3 py-2 text-xs font-semibold text-white shadow-sm shadow-blue-600/20 transition-colors hover:bg-[#1E40AF]"
+                  className="group mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#335EEA] px-3 py-2 text-xs font-semibold text-white shadow-sm shadow-blue-600/20 transition-all duration-200 hover:-translate-y-px hover:bg-[#1E40AF] active:scale-[0.98]"
                 >
                   <span>{slide.widgetCta}</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
                 </button>
+                </div>
               </div>
             </div>
           </div>
@@ -344,7 +349,7 @@ export function AuthLanding({ onSignIn }: AuthLandingProps) {
           <div className="mx-auto my-6 w-full max-w-md">
             <h2 className="text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-[28px]">
               {mode === "signin"
-                ? "Welcome Back to Curriculum Bridge!"
+                ? "Welcome Back to FrontEd!"
                 : "Personalize Your Pathway"}
             </h2>
             <p className="mt-1.5 text-sm text-slate-500">

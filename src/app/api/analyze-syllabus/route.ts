@@ -261,7 +261,7 @@ export async function POST(request: Request) {
     const model = process.env.GEMINI_MODEL?.trim() || "gemini-4-hydrogen";
     const client = new GoogleGenAI({ apiKey });
 
-    const prompt = `You are CurriculumBridge (Anchor vs. Frontier), an academic-to-industry curriculum mapper for ${degree.name} (${degree.curriculumYear}).
+    const prompt = `You are FrontEd (Anchor vs. Frontier), an academic-to-industry curriculum mapper for ${degree.name} (${degree.curriculumYear}).
 
 Extract 2 to 4 key course topics from the provided syllabus and map each Anchor (university curriculum topic) to its 2026 Industry Frontier counterpart.
 

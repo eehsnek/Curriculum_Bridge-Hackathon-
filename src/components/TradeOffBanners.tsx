@@ -14,7 +14,7 @@ export function TradeOffBanners({ degree }: TradeOffBannersProps) {
     >
       {/* Left Banner: Standard Curriculum (Anchor — Safe, Slow) */}
       <div
-        className={`rounded-2xl border p-4 sm:p-5 ${SURFACE_TOKENS.anchorBanner}`}
+        className={`fe-fade-up rounded-2xl border p-4 transition-shadow duration-200 hover:shadow-sm sm:p-5 ${SURFACE_TOKENS.anchorBanner}`}
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
@@ -62,7 +62,7 @@ export function TradeOffBanners({ degree }: TradeOffBannersProps) {
 
       {/* Right Banner: 2026 Industry Frontier (Volatile, Fast) */}
       <div
-        className={`rounded-2xl border p-4 sm:p-5 ${SURFACE_TOKENS.frontierBanner}`}
+        className={`fe-fade-up rounded-2xl border p-4 transition-shadow duration-200 hover:shadow-sm sm:p-5 ${SURFACE_TOKENS.frontierBanner}`}
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">

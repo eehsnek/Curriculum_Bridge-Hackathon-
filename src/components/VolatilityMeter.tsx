@@ -30,7 +30,7 @@ export function VolatilityMeter({
           {[1, 2, 3, 4, 5].map((segment) => (
             <span
               key={segment}
-              className={`h-2 w-4 rounded-xs transition-colors ${
+              className={`h-2 w-4 rounded-xs transition-all duration-300 ${
                 segment <= clamped ? meta.barFillClass : "bg-slate-200"
               }`}
             />

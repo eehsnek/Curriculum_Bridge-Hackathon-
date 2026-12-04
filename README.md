@@ -1,4 +1,4 @@
-# Curriculum Bridge — Anchor vs. Frontier
+# FrontEd — Anchor vs. Frontier
 
 A discipline-agnostic split-screen platform that maps university curricula (**Anchor — Safe, Slow**) directly against verified **2026 Industry Standards (Frontier — Volatile, Fast)** with strict primary-source domain whitelisting.
 

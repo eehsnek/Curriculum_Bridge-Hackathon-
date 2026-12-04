@@ -41,7 +41,7 @@ export function CurriculumBridgeApp() {
         className={`${SURFACE_TOKENS.outerBlueCanvas} flex items-center justify-center`}
       >
         <div className="rounded-2xl bg-white/15 px-5 py-3 text-sm font-semibold text-white backdrop-blur-xs">
-          Loading Curriculum Bridge...
+          Loading FrontEd...
         </div>
       </div>
     );
@@ -75,7 +75,10 @@ export function CurriculumBridgeApp() {
         />
 
         {personalization.activeWorkspaceTab === "curriculum" ? (
-          <main className="space-y-5 px-4 py-6 sm:px-6 lg:px-8">
+          <main
+            key="curriculum-workspace"
+            className="fe-panel-enter space-y-5 px-4 py-6 sm:px-6 lg:px-8"
+          >
             {/* Personalized Student Context Bar linking seamlessly to Cebu Pathways */}
             <div className="flex flex-col justify-between gap-3 rounded-2xl border border-blue-200/80 bg-gradient-to-r from-[#EFF6FF] via-white to-[#F8FAFC] p-4 sm:flex-row sm:items-center">
               <div className="flex items-start gap-3">
@@ -99,11 +102,11 @@ export function CurriculumBridgeApp() {
               <button
                 type="button"
                 onClick={() => personalization.setActiveWorkspaceTab("pathways")}
-                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-blue-200 bg-white px-4 py-2.5 text-xs font-bold text-[#1E40AF] shadow-2xs transition-colors hover:border-[#2563EB] hover:bg-[#EFF6FF]"
+                className="group inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-blue-200 bg-white px-4 py-2.5 text-xs font-bold text-[#1E40AF] shadow-2xs transition-all duration-200 hover:-translate-y-px hover:border-[#2563EB] hover:bg-[#EFF6FF] active:scale-[0.98]"
               >
                 <MapPin className="h-3.5 w-3.5 text-[#2563EB]" />
                 <span>Explore Metro Cebu OJT Pathways</span>
-                <ArrowRight className="h-3.5 w-3.5" />
+                <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
               </button>
             </div>
 
@@ -133,7 +136,7 @@ export function CurriculumBridgeApp() {
             {curriculum.lastUploadNotice && (
               <div
                 role="status"
-                className="flex items-start justify-between gap-3 rounded-2xl border border-blue-200 bg-[#EFF6FF] px-4 py-3 text-xs text-[#1E3A8A]"
+                className="fe-fade-up flex items-start justify-between gap-3 rounded-2xl border border-blue-200 bg-[#EFF6FF] px-4 py-3 text-xs text-[#1E3A8A]"
               >
                 <div className="flex items-start gap-2">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#2563EB]" />
@@ -155,13 +158,15 @@ export function CurriculumBridgeApp() {
             {/* Split-Screen Comparison Grid */}
             {curriculum.filteredPairs.length > 0 ? (
               <section
+                key={curriculum.activeDegree.id}
                 aria-label="Anchor versus Frontier curriculum rows"
                 className="space-y-4"
               >
-                {curriculum.filteredPairs.map((pair) => (
+                {curriculum.filteredPairs.map((pair, idx) => (
                   <ComparisonRow
                     key={pair.id}
                     pair={pair}
+                    index={idx}
                     onCompare={curriculum.setSelectedPair}
                   />
                 ))}
@@ -227,7 +232,7 @@ export function CurriculumBridgeApp() {
           <div className="flex flex-col items-center justify-between gap-2 text-xs text-slate-500 sm:flex-row">
             <p>
               <strong className="font-bold text-[#0F172A]">
-                Curriculum Bridge
+                FrontEd
               </strong>{" "}
               · Anchor vs. Frontier &amp; Metro Cebu SugboPath Portal
             </p>

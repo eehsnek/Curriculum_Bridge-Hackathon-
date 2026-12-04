@@ -5,6 +5,10 @@
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+:root {
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 @layer base {
   body {
     font-family: var(--font-sans);
@@ -20,15 +24,161 @@
     outline: 2px solid #2563eb;
     outline-offset: 2px;
   }
+}
 
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
+/* -------------------------------------------------------------------------- */
+/* FrontEd Lightweight Motion Primitives (googlechrome/modern-web-guidance)   */
+/* Compositor-thread properties only (opacity, transform/translate) with      */
+/* @starting-style progressive enhancement and prefers-reduced-motion safety. */
+/* -------------------------------------------------------------------------- */
+
+@keyframes fe-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes fe-panel-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes fe-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fe-drawer-in {
+  from {
+    opacity: 0;
+    transform: translate3d(28px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes fe-modal-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes fe-float-gentle {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0);
+  }
+}
+
+@keyframes fe-pin-pulse {
+  0% {
+    opacity: 0.34;
+    transform: scale(0.92);
+  }
+  70% {
+    opacity: 0.08;
+    transform: scale(1.38);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fe-fade-up {
+    animation: fe-fade-up 340ms var(--ease-out-expo) both;
+    animation-delay: calc(min(var(--stagger, 0), 8) * 40ms);
+  }
+
+  .fe-panel-enter {
+    animation: fe-panel-in 260ms var(--ease-out-expo) both;
+  }
+
+  .fe-backdrop-enter {
+    animation: fe-backdrop-in 180ms ease-out both;
+    transition: opacity 180ms ease-out, display 180ms allow-discrete;
+  }
+
+  .fe-drawer-enter {
+    animation: fe-drawer-in 280ms var(--ease-out-expo) both;
+    transition: transform 280ms var(--ease-out-expo), opacity 220ms ease-out,
+      display 280ms allow-discrete;
+  }
+
+  .fe-modal-enter {
+    animation: fe-modal-in 240ms var(--ease-out-expo) both;
+    transition: transform 240ms var(--ease-out-expo), opacity 200ms ease-out,
+      display 240ms allow-discrete;
+  }
+
+  @starting-style {
+    .fe-backdrop-enter {
+      opacity: 0;
     }
+    .fe-drawer-enter {
+      opacity: 0;
+      transform: translate3d(28px, 0, 0);
+    }
+    .fe-modal-enter {
+      opacity: 0;
+      transform: translate3d(0, 10px, 0) scale(0.98);
+    }
+  }
+
+  .fe-float-gentle {
+    animation: fe-float-gentle 5.5s ease-in-out infinite;
+  }
+
+  .fe-pin-pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: fe-pin-pulse 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fe-fade-up,
+  .fe-panel-enter,
+  .fe-backdrop-enter,
+  .fe-drawer-enter,
+  .fe-modal-enter {
+    animation: fe-backdrop-in 120ms ease-out both;
+  }
+
+  .fe-float-gentle,
+  .fe-pin-pulse {
+    animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
   }
 }

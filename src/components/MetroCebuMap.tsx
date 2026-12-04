@@ -265,7 +265,12 @@ export function MetroCebuMap({
               >
                 {isSelected && (
                   <>
-                    <circle r="24" fill="#2563EB" opacity="0.18" />
+                    <circle
+                      r="24"
+                      fill="#2563EB"
+                      opacity="0.18"
+                      className="fe-pin-pulse"
+                    />
                     <circle r="16" fill="#2563EB" opacity="0.28" />
                   </>
                 )}
@@ -274,6 +279,7 @@ export function MetroCebuMap({
                   fill={isSelected ? "#1E40AF" : "#2563EB"}
                   stroke="#FFFFFF"
                   strokeWidth="3"
+                  className="transition-all duration-200"
                 />
                 <circle r="3" fill="#FFFFFF" />
               </g>
@@ -283,7 +289,10 @@ export function MetroCebuMap({
 
         {/* Rento-Style Floating Preview Card for the Selected Map Pin */}
         {selectedPartnership && commute && eligibility && (
-          <div className="absolute right-3 bottom-3 left-3 z-20 sm:left-auto sm:w-[340px]">
+          <div
+            key={selectedPartnership.id}
+            className="fe-fade-up absolute right-3 bottom-3 left-3 z-20 sm:left-auto sm:w-[340px]"
+          >
             <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_20px_50px_-14px_rgba(15,23,42,0.28)]">
               {/* Crisp Royal Blue Visual Header Strip */}
               <div className="flex items-center justify-between bg-gradient-to-r from-[#1E3A8A] via-[#2563EB] to-[#3B82F6] px-4 py-2.5 text-white">

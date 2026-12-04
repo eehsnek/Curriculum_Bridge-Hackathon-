@@ -6,7 +6,7 @@ import type {
 
 /**
  * Centralized Unified Blue Split-Screen UI Design & Semantic Token Registry
- * for Curriculum Bridge (Anchor vs. Frontier + Metro Cebu Student Personalization).
+ * for FrontEd (Anchor vs. Frontier + Metro Cebu Student Personalization).
  *
  * Palette System:
  * - Outer Canvas: Royal Blue (#335EEA -> #2563EB)

@@ -15,7 +15,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Curriculum Bridge — Anchor vs. Frontier & Metro Cebu Pathways",
+  title: "FrontEd — Anchor vs. Frontier & Metro Cebu Pathways",
   description:
     "Map university curricula (Anchor) against verified 2026 industry standards (Frontier) and explore personalized Metro Cebu university-industry OJT pathways.",
 };

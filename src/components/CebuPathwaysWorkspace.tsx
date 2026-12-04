@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import {
   ArrowRight,
   BadgeCheck,
@@ -153,7 +153,7 @@ export function CebuPathwaysWorkspace({
   }
 
   return (
-    <div className="relative px-4 py-6 sm:px-6 lg:px-8">
+    <div className="fe-panel-enter relative px-4 py-6 sm:px-6 lg:px-8">
       {/* Two-Pane Rento Split-Screen Layout */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* LEFT PANE: Headline, Underlined Sub-Tabs, Rento Filter Bar, Skill Pills, Partnership Grid */}
@@ -283,7 +283,7 @@ export function CebuPathwaysWorkspace({
           {/* Scrollable 2-Column Partnership Card Grid (Rento Composition) */}
           {filteredPartnerships.length > 0 ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {filteredPartnerships.map((p) => {
+              {filteredPartnerships.map((p, idx) => {
                 const isSelected = selectedPartnership?.id === p.id;
                 const eligibility = checkStudentEligibility(studentProfile, p);
                 const stage = savedStages[p.id];
@@ -298,8 +298,9 @@ export function CebuPathwaysWorkspace({
                 return (
                   <article
                     key={p.id}
+                    style={{ "--stagger": idx } as CSSProperties}
                     onClick={() => onSelectPartnership(p.id)}
-                    className={`group flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border bg-white transition-all duration-200 ${
+                    className={`fe-fade-up group flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border bg-white transition-all duration-200 hover:-translate-y-0.5 ${
                       isSelected
                         ? "border-[#2563EB] ring-2 ring-[#2563EB]/20 shadow-[0_14px_34px_-16px_rgba(37,99,235,0.3)]"
                         : "border-[#E2E8F0] hover:border-blue-300 hover:shadow-md"
@@ -551,14 +552,14 @@ export function CebuPathwaysWorkspace({
       {/* Side-by-Side Partnership Comparison Modal */}
       {isCompareModalOpen && comparedPartnerships.length > 0 && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/55 p-4 backdrop-blur-[2px]"
+          className="fe-backdrop-enter fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/55 p-4 backdrop-blur-[2px]"
           role="dialog"
           aria-modal="true"
           aria-label="Side-by-side partnership comparison"
           onClick={() => onCompareModalOpenChange(false)}
         >
           <div
-            className="max-h-[88vh] w-full max-w-5xl overflow-y-auto rounded-3xl border border-[#E2E8F0] bg-white p-6 shadow-2xl"
+            className="fe-modal-enter max-h-[88vh] w-full max-w-5xl overflow-y-auto rounded-3xl border border-[#E2E8F0] bg-white p-6 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4 border-b border-[#E2E8F0] pb-4">
@@ -679,14 +680,14 @@ export function CebuPathwaysWorkspace({
       {/* Admin / Faculty "+ Add Partnership" Live Map Drop Modal */}
       {isAddModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/55 p-4 backdrop-blur-[2px]"
+          className="fe-backdrop-enter fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/55 p-4 backdrop-blur-[2px]"
           role="dialog"
           aria-modal="true"
           aria-label="Submit new Cebu partnership"
           onClick={() => onAddModalOpenChange(false)}
         >
           <div
-            className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-[#E2E8F0] bg-white shadow-2xl"
+            className="fe-modal-enter max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-[#E2E8F0] bg-white shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4 border-b border-[#E2E8F0] px-6 py-4">

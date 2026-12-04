@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import {
   ArrowRight,
   BadgeCheck,
@@ -17,15 +18,19 @@ import type { CurriculumPair } from "@/types/curriculum";
 
 interface ComparisonRowProps {
   pair: CurriculumPair;
+  index?: number;
   onCompare: (pair: CurriculumPair) => void;
 }
 
-export function ComparisonRow({ pair, onCompare }: ComparisonRowProps) {
+export function ComparisonRow({ pair, index = 0, onCompare }: ComparisonRowProps) {
   const anchorToken = ANCHOR_TAG_TOKENS[pair.anchor.tag];
   const frontierToken = FRONTIER_TAG_TOKENS[pair.frontier.tag];
 
   return (
-    <article className="group rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC]/65 p-3 shadow-2xs transition-all duration-200 hover:border-blue-200 hover:bg-white hover:shadow-[0_12px_32px_-16px_rgba(37,99,235,0.22)] sm:p-4">
+    <article
+      style={{ "--stagger": index } as CSSProperties}
+      className="fe-fade-up group rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC]/65 p-3 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:bg-white hover:shadow-[0_12px_32px_-16px_rgba(37,99,235,0.22)] sm:p-4"
+    >
       {/* Optional Syllabus Origin Strip */}
       {pair.isFromSyllabus && (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-200 bg-[#EFF6FF] px-3 py-1.5 text-xs text-[#1E40AF]">
@@ -154,10 +159,10 @@ export function ComparisonRow({ pair, onCompare }: ComparisonRowProps) {
         <button
           type="button"
           onClick={() => onCompare(pair)}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#1E40AF]"
+          className="group/btn inline-flex items-center gap-1.5 rounded-xl bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white shadow-xs transition-all duration-200 hover:-translate-y-px hover:bg-[#1E40AF] active:scale-[0.98]"
         >
           <span>Compare &amp; Bridge</span>
-          <ArrowRight className="h-3.5 w-3.5" />
+          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5" />
         </button>
       </div>
     </article>
