@@ -35,7 +35,7 @@ export function TopNav({
   const degree = getDegreeById(studentProfile.degreeId);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md">
+    <header className="sticky top-0 z-30 rounded-t-[28px] border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md">
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
         {/* Left: Brand Wordmark + Rento-Inspired Minimal Nav Links with Active Dot */}
         <div className="flex items-center gap-6 lg:gap-9">

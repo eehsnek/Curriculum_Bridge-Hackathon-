@@ -228,7 +228,7 @@ export function CurriculumBridgeApp() {
         )}
 
         {/* Unified Workspace Footer */}
-        <footer className="mt-6 border-t border-[#E2E8F0] bg-[#F8FAFC] px-4 py-5 sm:px-6 lg:px-8">
+        <footer className="mt-6 rounded-b-[28px] border-t border-[#E2E8F0] bg-[#F8FAFC] px-4 py-5 sm:px-6 lg:px-8">
           <div className="flex flex-col items-center justify-between gap-2 text-xs text-slate-500 sm:flex-row">
             <p>
               <strong className="font-bold text-[#0F172A]">

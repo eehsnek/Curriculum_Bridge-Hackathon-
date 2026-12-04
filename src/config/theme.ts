@@ -162,7 +162,7 @@ export const SURFACE_TOKENS = {
     "min-h-screen bg-gradient-to-br from-[#335EEA] via-[#2B59E8] to-[#1D4ED8] text-[#0F172A]",
   /** Elevated white split-screen shell container */
   workspaceShell:
-    "mx-auto max-w-[1440px] overflow-hidden rounded-[28px] border border-white/25 bg-white shadow-[0_24px_70px_-15px_rgba(15,23,42,0.35)]",
+    "mx-auto max-w-[1440px] overflow-x-clip rounded-[28px] border border-white/25 bg-white shadow-[0_24px_70px_-15px_rgba(15,23,42,0.35)]",
   anchorCard:
     "bg-white border-[#E2E8F0] hover:border-blue-300/90 transition-all duration-200",
   frontierCard:
