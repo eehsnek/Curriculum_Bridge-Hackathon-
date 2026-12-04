@@ -1,148 +1,259 @@
 "use client";
 
-import { CheckCircle2, FilterX, X } from "lucide-react";
+import { useEffect } from "react";
+import {
+  ArrowRight,
+  CheckCircle2,
+  FilterX,
+  GraduationCap,
+  MapPin,
+  X,
+} from "lucide-react";
 import { SURFACE_TOKENS } from "@/config/theme";
+import { getCampusById } from "@/data/cebuPathways";
 import { useCurriculumState } from "@/hooks/useCurriculumState";
+import { usePersonalizationState } from "@/hooks/usePersonalizationState";
+import { AuthLanding } from "@/components/AuthLanding";
 import { TopNav } from "@/components/TopNav";
 import { TradeOffBanners } from "@/components/TradeOffBanners";
 import { FilterBar } from "@/components/FilterBar";
 import { ComparisonRow } from "@/components/ComparisonRow";
 import { StrategyDrawer } from "@/components/StrategyDrawer";
 import { SyllabusUploadModal } from "@/components/SyllabusUploadModal";
+import { CebuPathwaysWorkspace } from "@/components/CebuPathwaysWorkspace";
 
 export function CurriculumBridgeApp() {
-  const state = useCurriculumState();
+  const curriculum = useCurriculumState();
+  const personalization = usePersonalizationState();
+
+  // Sync student's personalized degree with the Curriculum Bridge view on sign-in
+  useEffect(() => {
+    if (personalization.studentProfile?.degreeId) {
+      curriculum.setActiveDegreeId(personalization.studentProfile.degreeId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [personalization.studentProfile?.degreeId]);
+
+  // Avoid flash before localStorage hydrates
+  if (!personalization.hasHydrated) {
+    return (
+      <div
+        className={`${SURFACE_TOKENS.outerBlueCanvas} flex items-center justify-center`}
+      >
+        <div className="rounded-2xl bg-white/15 px-5 py-3 text-sm font-semibold text-white backdrop-blur-xs">
+          Loading Curriculum Bridge...
+        </div>
+      </div>
+    );
+  }
+
+  // Royal Blue Split-Screen Auth Landing Page (Image 2 Inspiration)
+  if (!personalization.studentProfile) {
+    return <AuthLanding onSignIn={personalization.signIn} />;
+  }
+
+  const studentCampus = getCampusById(
+    personalization.studentProfile.universityId
+  );
 
   return (
-    <div className={`min-h-screen ${SURFACE_TOKENS.pageBg}`}>
-      <TopNav
-        degrees={state.degrees}
-        activeDegree={state.activeDegree}
-        onSelectDegree={state.setActiveDegreeId}
-        onOpenUpload={() => state.setIsUploadModalOpen(true)}
-      />
-
-      <main className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6 lg:px-8">
-        {/* Degree Context Intro */}
-        <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-          <div>
-            <h2 className="text-xl font-bold tracking-tight text-stone-900 sm:text-2xl">
-              {state.activeDegree.name}
-            </h2>
-            <p className="mt-1 text-sm text-stone-600">
-              {state.activeDegree.tagline}
-            </p>
-          </div>
-          <p className="text-xs font-medium text-stone-500">
-            Click <strong className="text-stone-800">Compare &amp; Bridge</strong>{" "}
-            on any row for Exam vs. Career strategy.
-          </p>
-        </div>
-
-        {/* Persistent Anchor vs Frontier Trade-Off Banners */}
-        <TradeOffBanners degree={state.activeDegree} />
-
-        {/* Dual Tag Filter Bar + Instant Search */}
-        <FilterBar
-          degree={state.activeDegree}
-          selectedAnchorTag={state.selectedAnchorTag}
-          onSelectAnchorTag={state.setSelectedAnchorTag}
-          selectedFrontierTag={state.selectedFrontierTag}
-          onSelectFrontierTag={state.setSelectedFrontierTag}
-          searchQuery={state.searchQuery}
-          onSearchChange={state.setSearchQuery}
-          hasActiveFilters={state.hasActiveFilters}
-          onClearFilters={state.clearFilters}
-          filteredCount={state.filteredPairs.length}
-          totalCount={state.allPairsForDegree.length}
-          customPairsCount={state.customPairsCount}
-          onResetCustomPairs={state.resetCustomPairsForActiveDegree}
+    <div
+      className={`${SURFACE_TOKENS.outerBlueCanvas} px-2.5 py-3 sm:px-5 sm:py-5 lg:px-7 lg:py-6`}
+    >
+      {/* Unified Elevated Rounded-3xl White App Container */}
+      <div className={SURFACE_TOKENS.workspaceShell}>
+        <TopNav
+          activeTab={personalization.activeWorkspaceTab}
+          onSelectTab={personalization.setActiveWorkspaceTab}
+          studentProfile={personalization.studentProfile}
+          savedPathwaysCount={personalization.savedCount}
+          onOpenUploadSyllabus={() => curriculum.setIsUploadModalOpen(true)}
+          onOpenAddPartnership={() =>
+            personalization.setIsAddPartnershipOpen(true)
+          }
+          onSignOut={personalization.signOut}
         />
 
-        {/* P1 Upload Feedback Banner */}
-        {state.lastUploadNotice && (
-          <div
-            role="status"
-            className="flex items-start justify-between gap-3 rounded-xl border border-indigo-200 bg-indigo-50/80 px-4 py-3 text-xs text-indigo-950"
-          >
-            <div className="flex items-start gap-2">
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600" />
-              <p className="leading-relaxed">{state.lastUploadNotice}</p>
+        {personalization.activeWorkspaceTab === "curriculum" ? (
+          <main className="space-y-5 px-4 py-6 sm:px-6 lg:px-8">
+            {/* Personalized Student Context Bar linking seamlessly to Cebu Pathways */}
+            <div className="flex flex-col justify-between gap-3 rounded-2xl border border-blue-200/80 bg-gradient-to-r from-[#EFF6FF] via-white to-[#F8FAFC] p-4 sm:flex-row sm:items-center">
+              <div className="flex items-start gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#2563EB] text-white shadow-xs">
+                  <GraduationCap className="h-5 w-5" />
+                </div>
+                <div>
+                  <p className="font-mono text-[10px] font-bold tracking-wider text-[#2563EB] uppercase">
+                    Personalized Workspace · {studentCampus.shortName} · Year{" "}
+                    {personalization.studentProfile.yearLevel}
+                  </p>
+                  <h1 className="text-lg font-extrabold tracking-tight text-[#0F172A] sm:text-xl">
+                    {curriculum.activeDegree.name}
+                  </h1>
+                  <p className="text-xs text-slate-600">
+                    {curriculum.activeDegree.tagline}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => personalization.setActiveWorkspaceTab("pathways")}
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-blue-200 bg-white px-4 py-2.5 text-xs font-bold text-[#1E40AF] shadow-2xs transition-colors hover:border-[#2563EB] hover:bg-[#EFF6FF]"
+              >
+                <MapPin className="h-3.5 w-3.5 text-[#2563EB]" />
+                <span>Explore Metro Cebu OJT Pathways</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => state.setLastUploadNotice(null)}
-              aria-label="Dismiss notice"
-              className="rounded p-0.5 text-indigo-600 hover:bg-indigo-100"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        )}
 
-        {/* Split-Screen Comparison Grid */}
-        {state.filteredPairs.length > 0 ? (
-          <section
-            aria-label="Anchor versus Frontier curriculum rows"
-            className="space-y-4"
-          >
-            {state.filteredPairs.map((pair) => (
-              <ComparisonRow
-                key={pair.id}
-                pair={pair}
-                onCompare={state.setSelectedPair}
-              />
-            ))}
-          </section>
+            {/* Persistent Anchor vs Frontier Trade-Off Banners */}
+            <TradeOffBanners degree={curriculum.activeDegree} />
+
+            {/* Unified Degree Switcher + Dual Tag Filter Bar + Instant Search */}
+            <FilterBar
+              degrees={curriculum.degrees}
+              degree={curriculum.activeDegree}
+              onSelectDegree={curriculum.setActiveDegreeId}
+              selectedAnchorTag={curriculum.selectedAnchorTag}
+              onSelectAnchorTag={curriculum.setSelectedAnchorTag}
+              selectedFrontierTag={curriculum.selectedFrontierTag}
+              onSelectFrontierTag={curriculum.setSelectedFrontierTag}
+              searchQuery={curriculum.searchQuery}
+              onSearchChange={curriculum.setSearchQuery}
+              hasActiveFilters={curriculum.hasActiveFilters}
+              onClearFilters={curriculum.clearFilters}
+              filteredCount={curriculum.filteredPairs.length}
+              totalCount={curriculum.allPairsForDegree.length}
+              customPairsCount={curriculum.customPairsCount}
+              onResetCustomPairs={curriculum.resetCustomPairsForActiveDegree}
+            />
+
+            {/* P1 Upload Feedback Banner */}
+            {curriculum.lastUploadNotice && (
+              <div
+                role="status"
+                className="flex items-start justify-between gap-3 rounded-2xl border border-blue-200 bg-[#EFF6FF] px-4 py-3 text-xs text-[#1E3A8A]"
+              >
+                <div className="flex items-start gap-2">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#2563EB]" />
+                  <p className="leading-relaxed">
+                    {curriculum.lastUploadNotice}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => curriculum.setLastUploadNotice(null)}
+                  aria-label="Dismiss notice"
+                  className="rounded p-0.5 text-[#2563EB] hover:bg-blue-100"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            )}
+
+            {/* Split-Screen Comparison Grid */}
+            {curriculum.filteredPairs.length > 0 ? (
+              <section
+                aria-label="Anchor versus Frontier curriculum rows"
+                className="space-y-4"
+              >
+                {curriculum.filteredPairs.map((pair) => (
+                  <ComparisonRow
+                    key={pair.id}
+                    pair={pair}
+                    onCompare={curriculum.setSelectedPair}
+                  />
+                ))}
+              </section>
+            ) : (
+              <section className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-[#F8FAFC] px-6 py-14 text-center">
+                <FilterX className="h-8 w-8 text-slate-400" />
+                <h3 className="mt-3 text-base font-bold text-[#0F172A]">
+                  No curriculum pairs match these filters
+                </h3>
+                <p className="mt-1 max-w-md text-sm text-slate-500">
+                  Try clearing your Anchor or Frontier tag selection, or adjust
+                  your search terms.
+                </p>
+                <button
+                  type="button"
+                  onClick={curriculum.clearFilters}
+                  className="mt-4 rounded-xl bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E40AF]"
+                >
+                  Reset all filters
+                </button>
+              </section>
+            )}
+          </main>
         ) : (
-          <section className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-stone-300 bg-white px-6 py-14 text-center">
-            <FilterX className="h-8 w-8 text-stone-400" />
-            <h3 className="mt-3 text-base font-bold text-stone-900">
-              No curriculum pairs match these filters
-            </h3>
-            <p className="mt-1 max-w-md text-sm text-stone-500">
-              Try clearing your Anchor or Frontier tag selection, or adjust your
-              search terms.
-            </p>
-            <button
-              type="button"
-              onClick={state.clearFilters}
-              className="mt-4 rounded-lg bg-stone-900 px-4 py-2 text-xs font-semibold text-white hover:bg-stone-800"
-            >
-              Reset all filters
-            </button>
-          </section>
+          <CebuPathwaysWorkspace
+            studentProfile={personalization.studentProfile}
+            onUpdateProfile={personalization.setStudentProfile}
+            subTab={personalization.subTab}
+            onSubTabChange={personalization.setSubTab}
+            universityFilter={personalization.universityFilter}
+            onUniversityFilterChange={personalization.setUniversityFilter}
+            districtFilter={personalization.districtFilter}
+            onDistrictFilterChange={personalization.setDistrictFilter}
+            skillFilter={personalization.skillFilter}
+            onSkillFilterChange={personalization.setSkillFilter}
+            searchQuery={personalization.pathwaySearch}
+            onSearchChange={personalization.setPathwaySearch}
+            allSkills={personalization.allSkills}
+            filteredPartnerships={personalization.filteredPartnerships}
+            selectedPartnership={personalization.selectedPartnership}
+            onSelectPartnership={personalization.setSelectedPartnershipId}
+            drawerPartnership={personalization.drawerPartnership}
+            onOpenDrawer={personalization.setDrawerPartnershipId}
+            savedStages={personalization.savedStages}
+            savedCount={personalization.savedCount}
+            onToggleSave={personalization.toggleSavePartnership}
+            onUpdateStage={personalization.updateApplicationStage}
+            compareIds={personalization.compareIds}
+            comparedPartnerships={personalization.comparedPartnerships}
+            onToggleCompare={personalization.toggleCompareId}
+            onClearCompare={personalization.clearCompareIds}
+            isCompareModalOpen={personalization.isCompareModalOpen}
+            onCompareModalOpenChange={personalization.setIsCompareModalOpen}
+            isAddModalOpen={personalization.isAddPartnershipOpen}
+            onAddModalOpenChange={personalization.setIsAddPartnershipOpen}
+            onAddPartnership={personalization.addPartnership}
+          />
         )}
-      </main>
 
-      <footer className="mt-10 border-t border-stone-200/80 bg-white/80 py-6">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 text-xs text-stone-500 sm:flex-row sm:px-6 lg:px-8">
-          <p>
-            <strong className="font-semibold text-stone-800">
-              Curriculum Bridge
-            </strong>{" "}
-            — Anchor vs. Frontier · Built for honest academic-to-industry
-            navigation.
-          </p>
-          <p>All outbound links are constrained to verified primary domains.</p>
-        </div>
-      </footer>
+        {/* Unified Workspace Footer */}
+        <footer className="mt-6 border-t border-[#E2E8F0] bg-[#F8FAFC] px-4 py-5 sm:px-6 lg:px-8">
+          <div className="flex flex-col items-center justify-between gap-2 text-xs text-slate-500 sm:flex-row">
+            <p>
+              <strong className="font-bold text-[#0F172A]">
+                Curriculum Bridge
+              </strong>{" "}
+              · Anchor vs. Frontier &amp; Metro Cebu SugboPath Portal
+            </p>
+            <p>
+              All external curriculum links are constrained to verified primary
+              domains.
+            </p>
+          </div>
+        </footer>
+      </div>
 
       {/* Compare & Bridge Strategy Slide-Over Drawer */}
       <StrategyDrawer
-        pair={state.selectedPair}
-        onClose={() => state.setSelectedPair(null)}
+        pair={curriculum.selectedPair}
+        onClose={() => curriculum.setSelectedPair(null)}
       />
 
       {/* P1 Syllabus Upload Modal */}
       <SyllabusUploadModal
-        isOpen={state.isUploadModalOpen}
-        degree={state.activeDegree}
-        onClose={() => state.setIsUploadModalOpen(false)}
+        isOpen={curriculum.isUploadModalOpen}
+        degree={curriculum.activeDegree}
+        onClose={() => curriculum.setIsUploadModalOpen(false)}
         onMapped={(degreeId, newPairs, notice) => {
-          state.addSyllabusPairs(degreeId, newPairs);
-          state.clearFilters();
-          state.setLastUploadNotice(notice);
+          curriculum.addSyllabusPairs(degreeId, newPairs);
+          curriculum.clearFilters();
+          curriculum.setLastUploadNotice(notice);
         }}
       />
     </div>

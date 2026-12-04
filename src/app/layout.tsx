@@ -15,9 +15,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Curriculum Bridge — Anchor vs. Frontier",
+  title: "Curriculum Bridge — Anchor vs. Frontier & Metro Cebu Pathways",
   description:
-    "Map university curricula (Anchor) directly against verified 2026 industry standards (Frontier) with honest risk, shelf-life, and exam-vs-career strategy.",
+    "Map university curricula (Anchor) against verified 2026 industry standards (Frontier) and explore personalized Metro Cebu university-industry OJT pathways.",
 };
 
 export default function RootLayout({
@@ -30,7 +30,7 @@ export default function RootLayout({
       lang="en"
       className={`${plusJakarta.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-screen bg-stone-50 text-stone-900">
+      <body className="min-h-screen bg-[#335EEA] text-[#0F172A]">
         {children}
       </body>
     </html>
