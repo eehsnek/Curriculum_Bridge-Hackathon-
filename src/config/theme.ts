@@ -1,11 +1,18 @@
-import type { AnchorTag, FrontierTag } from "@/types/curriculum";
+import type {
+  AnchorTag,
+  ApplicationStage,
+  FrontierTag,
+} from "@/types/curriculum";
 
 /**
- * Centralized UI Design & Semantic Token Registry for Curriculum Bridge.
+ * Centralized Unified Blue Split-Screen UI Design & Semantic Token Registry
+ * for Curriculum Bridge (Anchor vs. Frontier + Metro Cebu Student Personalization).
  *
- * UI Owner Guide:
- * Edit badge colors, card accents, volatility meter tones, and surface styles
- * here to restyle the entire platform consistently without hunting across components.
+ * Palette System:
+ * - Outer Canvas: Royal Blue (#335EEA -> #2563EB)
+ * - Elevated Workspace Container: Crisp White (#FFFFFF) rounded-3xl + soft slate border (#E2E8F0)
+ * - Primary Typography: Deep Slate (#0F172A)
+ * - Active Blue Accents: #2563EB, Hover #1E40AF, Soft Blue Badges #EFF6FF
  */
 
 export interface TagToken {
@@ -29,6 +36,13 @@ export const FRONTIER_TAGS: FrontierTag[] = [
   "High Volatility",
 ];
 
+export const APPLICATION_STAGES: ApplicationStage[] = [
+  "Interested",
+  "Endorsed",
+  "Interviewing",
+  "Accepted",
+];
+
 export const ANCHOR_TAG_TOKENS: Record<AnchorTag, TagToken> = {
   "Timeless Core": {
     label: "Timeless Core",
@@ -42,9 +56,10 @@ export const ANCHOR_TAG_TOKENS: Record<AnchorTag, TagToken> = {
   Foundational: {
     label: "Foundational",
     description: "Durable theory worth mastering before modern abstractions.",
-    badgeClass: "bg-blue-50 text-blue-800 border-blue-200/90 ring-blue-600/10",
-    dotClass: "bg-blue-500",
-    activeFilterClass: "bg-blue-700 text-white border-blue-700 shadow-xs",
+    badgeClass:
+      "bg-[#EFF6FF] text-[#1E40AF] border-blue-200/90 ring-blue-600/10",
+    dotClass: "bg-[#2563EB]",
+    activeFilterClass: "bg-[#2563EB] text-white border-[#2563EB] shadow-xs",
   },
   "Static Context": {
     label: "Static Context",
@@ -52,11 +67,12 @@ export const ANCHOR_TAG_TOKENS: Record<AnchorTag, TagToken> = {
     badgeClass:
       "bg-slate-100 text-slate-700 border-slate-200/90 ring-slate-500/10",
     dotClass: "bg-slate-400",
-    activeFilterClass: "bg-slate-700 text-white border-slate-700 shadow-xs",
+    activeFilterClass: "bg-slate-800 text-white border-slate-800 shadow-xs",
   },
   Obsolete: {
     label: "Obsolete",
-    description: "Legacy syllabus artifact. Pass the exam, do not build a career on it.",
+    description:
+      "Legacy syllabus artifact. Pass the exam, do not build a career on it.",
     badgeClass: "bg-rose-50 text-rose-700 border-rose-200/90 ring-rose-600/10",
     dotClass: "bg-rose-400",
     activeFilterClass: "bg-rose-700 text-white border-rose-700 shadow-xs",
@@ -82,11 +98,34 @@ export const FRONTIER_TAG_TOKENS: Record<FrontierTag, TagToken> = {
   },
   "High Volatility": {
     label: "High Volatility",
-    description: "High leverage today, extreme tool churn. Learn principles, not hype.",
+    description:
+      "High leverage today, extreme tool churn. Learn principles, not hype.",
     badgeClass:
       "bg-orange-50 text-orange-800 border-orange-200/90 ring-orange-600/10",
     dotClass: "bg-orange-500",
     activeFilterClass: "bg-orange-600 text-white border-orange-600 shadow-xs",
+  },
+};
+
+export const STAGE_TOKENS: Record<
+  ApplicationStage,
+  { badgeClass: string; dotClass: string }
+> = {
+  Interested: {
+    badgeClass: "bg-[#EFF6FF] text-[#1E40AF] border-blue-200",
+    dotClass: "bg-[#2563EB]",
+  },
+  Endorsed: {
+    badgeClass: "bg-indigo-50 text-indigo-800 border-indigo-200",
+    dotClass: "bg-indigo-500",
+  },
+  Interviewing: {
+    badgeClass: "bg-amber-50 text-amber-800 border-amber-200",
+    dotClass: "bg-amber-500",
+  },
+  Accepted: {
+    badgeClass: "bg-emerald-50 text-emerald-800 border-emerald-200",
+    dotClass: "bg-emerald-500",
   },
 };
 
@@ -99,8 +138,8 @@ export function getVolatilityMeta(score: number): {
   if (clamped <= 2) {
     return {
       label: clamped === 1 ? "Stabilizing" : "Moderate Shift",
-      barFillClass: "bg-cyan-600",
-      textClass: "text-cyan-800",
+      barFillClass: "bg-[#2563EB]",
+      textClass: "text-[#1E40AF]",
     };
   }
   if (clamped === 3) {
@@ -118,11 +157,22 @@ export function getVolatilityMeta(score: number): {
 }
 
 export const SURFACE_TOKENS = {
-  pageBg: "bg-stone-50 text-stone-900",
+  /** Royal blue outer frame shared by Login Landing Page and Main Workspace */
+  outerBlueCanvas:
+    "min-h-screen bg-gradient-to-br from-[#335EEA] via-[#2B59E8] to-[#1D4ED8] text-[#0F172A]",
+  /** Elevated white split-screen shell container */
+  workspaceShell:
+    "mx-auto max-w-[1440px] overflow-hidden rounded-[28px] border border-white/25 bg-white shadow-[0_24px_70px_-15px_rgba(15,23,42,0.35)]",
   anchorCard:
-    "bg-white border-stone-200/90 hover:border-slate-300 transition-colors",
+    "bg-white border-[#E2E8F0] hover:border-blue-300/90 transition-all duration-200",
   frontierCard:
-    "bg-white border-stone-200/90 hover:border-indigo-300/80 transition-colors",
-  anchorBanner: "bg-slate-50 border-slate-200/90 text-slate-900",
-  frontierBanner: "bg-amber-50/60 border-amber-200/80 text-stone-900",
+    "bg-white border-[#E2E8F0] hover:border-[#2563EB]/60 transition-all duration-200",
+  anchorBanner: "bg-[#F8FAFC] border-[#E2E8F0] text-[#0F172A]",
+  frontierBanner: "bg-[#EFF6FF]/75 border-blue-200/90 text-[#0F172A]",
+  primaryButton:
+    "bg-[#2563EB] text-white hover:bg-[#1E40AF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 transition-colors",
+  darkButton:
+    "bg-[#0F172A] text-white hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 transition-colors",
+  softBlueBadge:
+    "bg-[#EFF6FF] text-[#1E40AF] border border-blue-200/80",
 };
